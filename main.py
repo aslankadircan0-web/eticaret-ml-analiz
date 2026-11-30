@@ -1,1 +1,0 @@
-print("Merhaba Veri Bilimi Ekibi! GitHub branch testi basarili.")
