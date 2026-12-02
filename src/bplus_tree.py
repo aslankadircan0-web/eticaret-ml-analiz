@@ -193,5 +193,6 @@ if __name__ == "__main__":
     expected = [p for p in products if min_p <= p["price"] <= max_p and tr_lower(p["sub_category"]) == tr_lower(sub_target)]
     assert len(res_comp) == len(expected), "HATA: Bileşik B+ Tree sonucu uyuşmuyor!"
 
+#kdsafjladfald
     print(f"B+ Tree Bileşik İndeks -> Yükseklik: {bplus_subcat.get_height()} | Split: {bplus_subcat.split_count}")
     print(f"Sorgu [{sub_target}, {min_p}-{max_p} TL]: {len(res_comp)} ürün | {bplus_subcat.visited_nodes} düğüm | {t_comp:.3f} ms (Doğrulama Başarılı)")
