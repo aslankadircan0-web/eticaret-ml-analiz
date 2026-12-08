@@ -6,7 +6,6 @@ def tr_lower(text):
     """Türkçe karakter uyumlu küçük harf dönüşümü (İ -> i, I -> ı)."""
     return str(text).replace("İ", "i").replace("I", "ı").lower().strip()
 
-
 class BTreeNode:
     def __init__(self, t, leaf=False):
         self.t = t              # Minimum derece (Minimum degree)
