@@ -5,7 +5,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-CSV_DosyaYolu= "data/processed/mock_products.csv"
+CSV_DosyaYolu= "data/processed/clean_products.csv"
 
 
 def hedefi_ayir_ve_temizle(df):
@@ -51,7 +51,7 @@ def on_isleyici_kur():
             ("cat", OneHotEncoder(handle_unknown="ignore"), kategorik_sutunlar),
             (
                 "tfidf",
-                TfidfVectorizer(max_features=300, ngram_range=(1, 2), stop_words="english"),
+                TfidfVectorizer(max_features=1500, ngram_range=(1, 2), stop_words="english"),
                 "name",
             ),
         ]

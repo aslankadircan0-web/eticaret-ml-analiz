@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+import numpy as np
 
 # dosya yolları
 ham_dosya = "data/raw/Amazon-Products.csv"
@@ -7,8 +8,8 @@ cikti_dosya = "data/processed/clean_products.csv"
 
 # --- OYNANACAK AYARLAR ---
 # target (başarılı/riskli) oranını değiştirmek için bu ikisiyle oyna
-hedef_min_puan = 4.2      # örn: 4.0 yaparsan Target 1 oranı artar
-hedef_min_yorum = 50      # sabit sayı yerine medyan kullanmak istersen None yaz
+hedef_min_puan = 4     # örn: 4.0 yaparsan Target 1 oranı artar
+hedef_min_yorum = 20    # sabit sayı yerine medyan kullanmak istersen None yaz
 
 # quality_score ağırlıkları (ikisinin toplamı 1.0 olmalı)
 puan_agirligi = 0.5
@@ -62,10 +63,17 @@ df["review_count"] = pd.to_numeric(
 )
 
 # 3. Eksik ve tekrarlı satırları silme
-# name, fiyat, ana kategori veya alt kategorisi boş olan satırları atıyoruz
 onceki = len(df)
 df = df.dropna(subset=["name", "price", "main_category", "sub_category"]).copy()
 silinen_eksik = onceki - len(df)
+
+onceki = len(df)
+df = (
+    df.sort_values("review_count", ascending=False)
+    .drop_duplicates(subset=["name", "main_category", "sub_category", "price"])
+    .copy()
+)
+silinen_tekrar = onceki - len(df)
 
 # sadece tüm sütunları birebir aynı olan tam tekrarları siliyoruz (farklı link/alt kategoriler kalır)
 onceki = len(df)
@@ -116,6 +124,14 @@ onceki = len(df)
 df = df[normal_aralikta | (ekstrem_aralikta & yorumu_var)].copy()
 silinen_aykiri_toplam = onceki - len(df)
 
+# Çok az ürünü kalan niş alt kategorileri temizle (en az 20 ürün)
+onceki = len(df)
+alt_kat_sayilari = df["sub_category"].value_counts()
+gecerli_alt_katlar = alt_kat_sayilari[alt_kat_sayilari >= 20].index
+df = df[df["sub_category"].isin(gecerli_alt_katlar)].copy()
+silinen_az_urunlu_kat = onceki - len(df)
+
+
 # 5. Hedef sınıfı (target) oluşturma
 if hedef_min_yorum is None:
     kullanilan_min_yorum = df["review_count"].median()
@@ -153,7 +169,7 @@ df["price_segment"] = pd.qcut(
 
 # 8. Min-Max normalizasyonu ile ağırlıklı quality_score hesaplama
 norm_puan = minmax_normalizasyon(df["rating"])
-norm_yorum = minmax_normalizasyon(df["review_count"])
+norm_yorum = minmax_normalizasyon(np.log1p(df["review_count"]))
 df["quality_score"] = (puan_agirligi * norm_puan + yorum_agirligi * norm_yorum).round(4)
 
 # 9. Sütunları düzenleyip kaydetme (name başta, target en sonda)
