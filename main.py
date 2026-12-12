@@ -19,11 +19,11 @@ def yeni_satici_simule_et(urun_adi, kategori, alt_kategori, fiyat, paket):
 
     print(f"\nÜrün: {urun_adi} | Kategori: {alt_kategori} | Fiyat: {fiyat} TL")
     print(
-        f"  -> Karar Ağacı Tahmini : {'OLUMLU (1)' if agac_olasilik >= 0.5 else 'RİSKLİ (0)'} "
+        f"  -> Karar Ağacı Tahmini : {'OLUMLU (1)' if agac_olasilik >= 0.28 else 'RİSKLİ (0)'} "
         f"(Olumlu olasılığı: %{agac_olasilik*100:.1f})"
     )
     print(
-        f"  -> YSA (MLP) Tahmini    : {'OLUMLU (1)' if ysa_olasilik >= 0.5 else 'RİSKLİ (0)'} "
+        f"  -> YSA (MLP) Tahmini    : {'OLUMLU (1)' if ysa_olasilik >= 0.28 else 'RİSKLİ (0)'} "
         f"(Olumlu olasılığı: %{ysa_olasilik*100:.1f})"
     )
 

@@ -8,6 +8,8 @@ from src.pipeline import veriyi_yukle_ve_hazirla
 
 VARSAYILAN_MODEL_YOLU = "data/processed/trained_models.joblib"
 MIN_YAPRAK_ORNEK = 15
+YSA_KARAR_ESIGI = 0.28
+AGAC_KARAR_ESIGI = 0.28
 
 
 def egit_ve_degerlendir(csv_yolu=None, model_yolu=None):
@@ -30,11 +32,10 @@ def egit_ve_degerlendir(csv_yolu=None, model_yolu=None):
         agac = DecisionTreeClassifier(
             max_depth=derinlik,
             min_samples_leaf=MIN_YAPRAK_ORNEK,
-            class_weight="balanced",
             random_state=42,
         )
         agac.fit(X_egitim, y_egitim)
-        tahminler = agac.predict(X_test)
+        tahminler = (agac.predict_proba(X_test)[:, 1] >= AGAC_KARAR_ESIGI).astype(int)
         skor = f1_score(y_test, tahminler)
         if skor > en_iyi_f1:
             en_iyi_f1 = skor
@@ -57,7 +58,7 @@ def egit_ve_degerlendir(csv_yolu=None, model_yolu=None):
             random_state=42,
         )
         ysa.fit(X_egitim, y_egitim)
-        tahminler = ysa.predict(X_test)
+        tahminler = (ysa.predict_proba(X_test)[:, 1] >= YSA_KARAR_ESIGI).astype(int)
         skor = f1_score(y_test, tahminler)
         if skor > en_iyi_ysa_f1:
             en_iyi_ysa_f1 = skor
@@ -72,8 +73,9 @@ def egit_ve_degerlendir(csv_yolu=None, model_yolu=None):
     ]
 
     for model_adi, model, gecen_sure in modeller:
-        y_tahmin = model.predict(X_test)
         y_olasilik = model.predict_proba(X_test)[:, 1]
+        esik = YSA_KARAR_ESIGI if "MLP" in model_adi else AGAC_KARAR_ESIGI
+        y_tahmin = (y_olasilik >= esik).astype(int)
         
         print(f"\n{'='*50}")
         print(f"MODEL: {model_adi} | Eğitim Süresi: {gecen_sure:.2f} sn")
