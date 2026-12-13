@@ -30,12 +30,12 @@ def ozellik_uret(df, alt_kategori_ort_fiyatlar=None):
     df["name_length"] = df["name"].fillna("").str.len()
     df["word_count"] = df["name"].fillna("").str.split().str.len()
 
-    # 2. Ürünün kendi alt kategorisindeki ortalama fiyata oranı
+    # 2. Ürünün kendi alt kategorisindeki medyan fiyata oranı
     if alt_kategori_ort_fiyatlar is None:
-        alt_kategori_ort_fiyatlar = df.groupby("sub_category")["price"].mean().to_dict()
+        alt_kategori_ort_fiyatlar = df.groupby("sub_category")["price"].median().to_dict()
         
-    genel_ortalama = float(np.mean(list(alt_kategori_ort_fiyatlar.values())))
-    beklenen_fiyat = df["sub_category"].map(alt_kategori_ort_fiyatlar).fillna(genel_ortalama)
+    genel_medyan = float(np.median(list(alt_kategori_ort_fiyatlar.values())))
+    beklenen_fiyat = df["sub_category"].map(alt_kategori_ort_fiyatlar).fillna(genel_medyan)
     df["price_to_subcat_ratio"] = df["price"] / beklenen_fiyat
 
     return df, alt_kategori_ort_fiyatlar

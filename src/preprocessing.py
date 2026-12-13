@@ -75,10 +75,7 @@ df = (
 )
 silinen_tekrar = onceki - len(df)
 
-# sadece tüm sütunları birebir aynı olan tam tekrarları siliyoruz (farklı link/alt kategoriler kalır)
-onceki = len(df)
-df = df.drop_duplicates().copy()
-silinen_tekrar = onceki - len(df)
+
 
 # fiyatı 0 veya negatif olan hatalı ürünleri silme
 onceki = len(df)

@@ -28,7 +28,7 @@ def egit_ve_degerlendir(csv_yolu=None, model_yolu=None):
     en_iyi_derinlik = None
 
     baslangic_agac = time.perf_counter()
-    for derinlik in [5, 10, 15, 20]:
+    for derinlik in [15, 20 ,25 ,30, 35 ,40]:
         agac = DecisionTreeClassifier(
             max_depth=derinlik,
             min_samples_leaf=MIN_YAPRAK_ORNEK,
