@@ -49,7 +49,7 @@ def main():
     for ad, tah in [(agac_ad, tah_agac), (ysa_ad, tah_ysa)]:
         print(f"\n[{ad}]\n", classification_report(y_test, tah, target_names=["Riskli (0)", "Başarılı (1)"]))
 
-    # 4. Metrik karşılaştırma bar grafiği
+    # 5. Metrik karşılaştırma bar grafiği
     metrikler = ["Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC"]
     ax = metrik_df.set_index("Model")[metrikler].T.plot(kind="bar", figsize=(10, 5), rot=0, color=["#3498DB", "#E67E22"])
     for container in ax.containers:
@@ -58,10 +58,10 @@ def main():
     ax.set_ylabel("Skor")
     ax.set_title("Karar Ağacı vs. Yapay Sinir Ağı Performans Karşılaştırması", fontweight="bold")
     plt.tight_layout()
-    plt.savefig(f"{GRAFIK_KLASORU}/04_metrik_karsilastirma.png", dpi=200)
+    plt.savefig(f"{GRAFIK_KLASORU}/05_metrik_karsilastirma.png", dpi=200)
     plt.close()
 
-    # 5. Confusion Matrix (iki model yan yana)
+    # 6. Confusion Matrix (iki model yan yana)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
     etiket = ["Riskli (0)", "Başarılı (1)"]
     for ax, (ad, tah, renk) in zip(axes, [(agac_ad, tah_agac, "Blues"), (ysa_ad, tah_ysa, "Oranges")]):
@@ -71,10 +71,10 @@ def main():
         ax.set_xlabel("Tahmin")
         ax.set_ylabel("Gerçek")
     plt.tight_layout()
-    plt.savefig(f"{GRAFIK_KLASORU}/05_confusion_matrix.png", dpi=200)
+    plt.savefig(f"{GRAFIK_KLASORU}/06_confusion_matrix.png", dpi=200)
     plt.close()
 
-    # 6. Tek grafikte ROC Eğrisi kıyası
+    # 7. Tek grafikte ROC Eğrisi kıyası
     fpr_a, tpr_a, _ = roc_curve(y_test, ol_agac)
     fpr_y, tpr_y, _ = roc_curve(y_test, ol_ysa)
     plt.figure(figsize=(7.5, 5.5))
@@ -86,10 +86,10 @@ def main():
     plt.title("ROC Eğrisi Karşılaştırması", fontweight="bold")
     plt.legend(loc="lower right")
     plt.tight_layout()
-    plt.savefig(f"{GRAFIK_KLASORU}/06_roc_egri.png", dpi=200)
+    plt.savefig(f"{GRAFIK_KLASORU}/07_roc_egri.png", dpi=200)
     plt.close()
 
-    # 7. Karar Ağacı En Önemli 15 Özellik (Feature Importance)
+    # 8. Karar Ağacı En Önemli 15 Özellik (Feature Importance)
     adlar = [
         a.replace("num__", "").replace("cat__category_", "Kat: ")
          .replace("cat__sub_category_", "Alt Kat: ").replace("tfidf__", "Kelime: ")
@@ -102,17 +102,17 @@ def main():
     plt.xlabel("Önem Skoru (Gini Importance)")
     plt.title("Karar Ağacı — En Önemli 15 Özellik", fontweight="bold")
     plt.tight_layout()
-    plt.savefig(f"{GRAFIK_KLASORU}/07_feature_importance.png", dpi=200)
+    plt.savefig(f"{GRAFIK_KLASORU}/08_feature_importance.png", dpi=200)
     plt.close()
 
-    # 8. YSA Eğitim Kaybı Eğrisi (Loss Curve)
+    # 9. YSA Eğitim Kaybı Eğrisi (Loss Curve)
     plt.figure(figsize=(8, 4.5))
     plt.plot(range(1, len(ysa.loss_curve_) + 1), ysa.loss_curve_, color="#C0392B", lw=2, marker="o", markersize=4)
     plt.xlabel("İterasyon (Epoch)")
     plt.ylabel("Eğitim Kaybı (Log-Loss)")
     plt.title(f"Yapay Sinir Ağı ({ysa.hidden_layer_sizes}) Loss Curve", fontweight="bold")
     plt.tight_layout()
-    plt.savefig(f"{GRAFIK_KLASORU}/08_ysa_loss_curve.png", dpi=200)
+    plt.savefig(f"{GRAFIK_KLASORU}/09_ysa_loss_curve.png", dpi=200)
     plt.close()
 
     print(f"\n[OK] 5 değerlendirme grafiği '{GRAFIK_KLASORU}' klasörüne kaydedildi.")

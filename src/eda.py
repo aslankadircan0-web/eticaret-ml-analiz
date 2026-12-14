@@ -65,7 +65,21 @@ def main():
     plt.savefig(f"{CIKTI_KLASORU}/03_puan_ve_segment.png", dpi=200)
     plt.close()
 
-    print(f"[OK] 3 EDA grafiği '{CIKTI_KLASORU}' klasörüne kaydedildi.")
+    # 4. IQR aykırı değer temizliği sonrası fiyat dağılımı
+    plt.figure(figsize=(8, 4.5))
+    alt_95 = df[df["price"] <= df["price"].quantile(0.95)]["price"]
+    plt.hist(alt_95, bins=35, color="#2980B9", edgecolor="white")
+    plt.axvline(df["price"].median(), color="#2ECC71", linestyle="--", lw=2, label=f"Medyan ({df['price'].median():.0f} INR)")
+    plt.axvline(df["price"].mean(), color="#E74C3C", linestyle=":", lw=2, label=f"Ortalama ({df['price'].mean():.0f} INR)")
+    plt.xlabel("Fiyat (INR) — %95 Alt Dilim")
+    plt.ylabel("Ürün Sayısı")
+    plt.title("IQR Temizliği Sonrası Fiyat Dağılımı", fontweight="bold")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(f"{CIKTI_KLASORU}/04_fiyat_dagilimi.png", dpi=200)
+    plt.close()
+
+    print(f"[OK] 4 EDA grafiği '{CIKTI_KLASORU}' klasörüne kaydedildi.")
 
 
 if __name__ == "__main__":
