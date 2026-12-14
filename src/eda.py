@@ -19,7 +19,7 @@ def main():
     # 1. Hedef sınıf (0 ve 1) dağılımı
     sayim = df["target"].value_counts().sort_index()
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    bars = ax.bar(["Riskli (0)", "Başarılı (1)"], sayim.values, color=["#E74C3C", "#2ECC71"], width=0.5)
+    bars = ax.bar(["Riskli (0)", "Başarılı (1)"], sayim.values, color=["red", "green"], width=0.5)
     for bar, adet in zip(bars, sayim.values):
         ax.text(bar.get_x() + bar.get_width() / 2, adet + sayim.max() * 0.02,
                 f"{adet:,}\n(%{adet / len(df) * 100:.1f})", ha="center", fontweight="bold")
@@ -27,17 +27,17 @@ def main():
     ax.set_ylabel("Ürün Sayısı")
     ax.set_title("Hedef Sınıf (Target) Dağılımı", fontweight="bold")
     plt.tight_layout()
-    plt.savefig(f"{CIKTI_KLASORU}/01_hedef_dagilimi.png", dpi=200)
+    plt.savefig(f"{CIKTI_KLASORU}/01_hedef_dagilimi.png", dpi=250)
     plt.close()
 
     # 2. Kategorilere göre ortalama fiyat ve başarı oranı
     kat = df.groupby("category").agg(ort_fiyat=("price", "mean"), basari=("target", "mean"))
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
-    kat["ort_fiyat"].sort_values().plot(kind="barh", ax=axes[0], color="#3498DB")
+    kat["ort_fiyat"].sort_values().plot(kind="barh", ax=axes[0], color="blue")
     axes[0].set_title("Kategorilere Göre Ortalama Fiyat (INR)", fontweight="bold")
     axes[0].set_xlabel("Ortalama Fiyat (INR)")
 
-    (kat["basari"].sort_values() * 100).plot(kind="barh", ax=axes[1], color="#2ECC71")
+    (kat["basari"].sort_values() * 100).plot(kind="barh", ax=axes[1], color="green")
     axes[1].set_title("Kategorilere Göre Başarı Oranı (%)", fontweight="bold")
     axes[1].set_xlabel("Başarılı Ürün Oranı (%)")
     plt.tight_layout()
@@ -46,16 +46,16 @@ def main():
 
     # 3. Puan dağılımı ve fiyat segmentine göre başarı
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
-    puanli = df[df["rating"] > 0]
-    axes[0].hist(puanli["rating"], bins=25, color="#9B59B6", edgecolor="white")
-    axes[0].axvline(4.0, color="#E74C3C", linestyle="--", lw=2, label="Başarı Eşiği (4.0)")
+    puanli = df[df["rating"] >= 0]
+    axes[0].hist(puanli["rating"], bins=25, color="purple", edgecolor="white")
+    axes[0].axvline(4.0, color="red", linestyle="--", lw=2, label="Başarı Eşiği (4.0)")
     axes[0].set_title("Ürün Puan Dağılımı (Rating > 0)", fontweight="bold")
     axes[0].set_xlabel("Puan")
     axes[0].set_ylabel("Ürün Sayısı")
     axes[0].legend()
 
     seg = df.groupby("price_segment")["target"].mean().reindex(["Ekonomik", "Orta", "Premium"]) * 100
-    ax_s = seg.plot(kind="bar", ax=axes[1], color=["#3498DB", "#F39C12", "#8E44AD"], rot=0, width=0.5)
+    ax_s = seg.plot(kind="bar", ax=axes[1], color=["blue", "orange", "purple"], rot=0, width=0.5)
     ax_s.bar_label(ax_s.containers[0], fmt="%%%.1f", padding=3, fontweight="bold")
     axes[1].set_ylim(0, seg.max() * 1.2)
     axes[1].set_title("Fiyat Segmentine Göre Başarı Oranı (%)", fontweight="bold")
@@ -68,9 +68,9 @@ def main():
     # 4. IQR aykırı değer temizliği sonrası fiyat dağılımı
     plt.figure(figsize=(8, 4.5))
     alt_95 = df[df["price"] <= df["price"].quantile(0.95)]["price"]
-    plt.hist(alt_95, bins=35, color="#2980B9", edgecolor="white")
-    plt.axvline(df["price"].median(), color="#2ECC71", linestyle="--", lw=2, label=f"Medyan ({df['price'].median():.0f} INR)")
-    plt.axvline(df["price"].mean(), color="#E74C3C", linestyle=":", lw=2, label=f"Ortalama ({df['price'].mean():.0f} INR)")
+    plt.hist(alt_95, bins=35, color="blue", edgecolor="white")
+    plt.axvline(df["price"].median(), color="green", linestyle="--", lw=2, label=f"Medyan ({df['price'].median():.0f} INR)")
+    plt.axvline(df["price"].mean(), color="red", linestyle=":", lw=2, label=f"Ortalama ({df['price'].mean():.0f} INR)")
     plt.xlabel("Fiyat (INR) — %95 Alt Dilim")
     plt.ylabel("Ürün Sayısı")
     plt.title("IQR Temizliği Sonrası Fiyat Dağılımı", fontweight="bold")
