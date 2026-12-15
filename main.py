@@ -60,8 +60,8 @@ if __name__ == "__main__":
         paket = joblib.load(MODEL_YOLU)
 
     senaryolar = [
-        ("--- SENARYO 1: Ekonomik Kablolu Kulaklık ---", "Champ 01 Wired In Ear Earphone with Mic (Black)", "tv, audio & cameras", "Headphones", 55.0),
-        ("\n--- SENARYO 2: Kablosuz Gaming Kulaklık ---", "Wings Phantom 760 Wireless Earphones, Earbuds with Low Latency 40 ms, Sync App Support, Gaming Designed case with LED Ligh...", "tv, audio & cameras", "Headphones", 1099.0),
+        ("--- SENARYO 1: Bluetooth Kulaklık (Karar Ağacı Olumlu, YSA Riskli) ---", "boAt Rockerz 450 Pro Bluetooth Wireless On Ear Headphones with Mic with 70 Hours Battery, 40Mm Drivers, Bluetooth V5.0 Pad...", "tv, audio & cameras", "Headphones", 3990.0),
+        ("\n--- SENARYO 2: Profesyonel Stüdyo Kulaklığı (Karar Ağacı Riskli, YSA Olumlu) ---", "Sony MDR-7506 Professional Wired On Ear Headphones with Mic (Black) (Best Compatible with Professional Cinema Line Camera)", "tv, audio & cameras", "Headphones", 7490.0),
     ]
     for baslik, ad, kat, alt_kat, fiyat in senaryolar:
         print(baslik)

@@ -22,8 +22,6 @@ def kaydet(dosya, baslik):
 for ad, model, dosya in [("Karar Ağacı", agac, "04_cm_agac.png"), ("YSA (MLP)", ysa, "05_cm_ysa.png")]:
     olasilik = model.predict_proba(X_test)[:, 1]
     tahmin = (olasilik >= 0.28).astype(int)
-    print(f"\n--- {ad} | ROC-AUC: {roc_auc_score(y_test, olasilik):.4f} ---")
-    print(classification_report(y_test, tahmin, target_names=["Riskli", "Başarılı"]))
     ConfusionMatrixDisplay.from_predictions(y_test, tahmin, display_labels=["Riskli", "Başarılı"], cmap="Blues", values_format="d")
     plt.xlabel("Tahmin")
     plt.ylabel("Gerçek")

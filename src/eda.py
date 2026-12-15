@@ -11,8 +11,6 @@ def kaydet(dosya, baslik):
     plt.savefig(f"reports/figures/{dosya}", dpi=200)
     plt.close()
 
-print("Toplam ürün:", len(df))
-print(df["target"].value_counts())
 
 # 1. Hedef sınıf (0 ve 1) dağılımı
 df["target"].value_counts().sort_index().plot(kind="bar", color=["red", "green"])
