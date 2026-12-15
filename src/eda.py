@@ -28,7 +28,7 @@ plt.ylabel("")
 kaydet("02_kategori_fiyat.png", "Kategorilere Göre Ortalama Fiyat (INR)")
 
 # 3. Puan dağılımı (puanı olan ürünler)
-df[df["rating"] > 0]["rating"].plot(kind="hist", bins=20, color="purple", edgecolor="white")
+df[df["rating"] >= 0]["rating"].plot(kind="hist", bins=20, color="purple", edgecolor="white")
 plt.axvline(4.0, color="red", linestyle="--", label="Başarı Eşiği (4.0)")
 plt.xlabel("Puan")
 plt.ylabel("Ürün Sayısı")
