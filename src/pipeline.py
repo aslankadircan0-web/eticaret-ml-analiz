@@ -5,82 +5,37 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-CSV_DosyaYolu= "data/processed/clean_products.csv"
+CSV_DosyaYolu = "data/processed/clean_products.csv"
 
 
 def hedefi_ayir_ve_temizle(df):
-    df = df.copy()  
-    y = df["target"].astype(int)
-    sizinti_sutunlari = ["target", "rating", "review_count", "quality_score", "price_segment"]
-    
-    silinecek_sutunlar = []
-    for sutun in sizinti_sutunlari:
-        if sutun in df.columns:
-            silinecek_sutunlar.append(sutun)
-
-    X = df.drop(columns=silinecek_sutunlar)
-
-    return X, y
+    sizinti = ["target", "rating", "review_count", "quality_score", "price_segment"]
+    return df.drop(columns=sizinti, errors="ignore"), df["target"].astype(int)
 
 
 def ozellik_uret(df, alt_kategori_ort_fiyatlar=None):
-    df = df.copy()
-
-    # 1. Metin uzunluk özellikleri
-    df["name_length"] = df["name"].fillna("").str.len()
-    df["word_count"] = df["name"].fillna("").str.split().str.len()
-
-    # 2. Ürünün kendi alt kategorisindeki medyan fiyata oranı
+    df, isim = df.copy(), df["name"].fillna("")
+    df["name_length"] = isim.str.len()
+    df["word_count"] = isim.str.split().str.len()
     if alt_kategori_ort_fiyatlar is None:
         alt_kategori_ort_fiyatlar = df.groupby("sub_category")["price"].median().to_dict()
-        
     genel_medyan = float(np.median(list(alt_kategori_ort_fiyatlar.values())))
-    beklenen_fiyat = df["sub_category"].map(alt_kategori_ort_fiyatlar).fillna(genel_medyan)
-    df["price_to_subcat_ratio"] = df["price"] / beklenen_fiyat
-
+    df["price_to_subcat_ratio"] = df["price"] / df["sub_category"].map(alt_kategori_ort_fiyatlar).fillna(genel_medyan)
     return df, alt_kategori_ort_fiyatlar
 
 
 def on_isleyici_kur():
-    sayisal_sutunlar = ["price", "name_length", "word_count", "price_to_subcat_ratio"]
-    kategorik_sutunlar = ["category", "sub_category"]
-
-    return ColumnTransformer(
-        transformers=[
-            ("num", StandardScaler(), sayisal_sutunlar),
-            ("cat", OneHotEncoder(handle_unknown="ignore"), kategorik_sutunlar),
-            (
-                "tfidf",
-                TfidfVectorizer(max_features=1500, ngram_range=(1, 2), stop_words="english"),
-                "name",
-            ),
-        ]
-    )
+    return ColumnTransformer([
+        ("num", StandardScaler(), ["price", "name_length", "word_count", "price_to_subcat_ratio"]),
+        ("cat", OneHotEncoder(handle_unknown="ignore"), ["category", "sub_category"]),
+        ("tfidf", TfidfVectorizer(max_features=1500, ngram_range=(1, 2), stop_words="english"), "name"),
+    ])
 
 
 def veriyi_yukle_ve_hazirla(csv_yolu=None):
-    if csv_yolu is None:
-        csv_yolu = CSV_DosyaYolu
-        
-    ham_veri = pd.read_csv(csv_yolu)
-    X_ham, y = hedefi_ayir_ve_temizle(ham_veri)
-
-    X_egitim_ham, X_test_ham, y_egitim, y_test = train_test_split(
-        X_ham, y, test_size=0.2, random_state=42, stratify=y
-    )
-
-    X_egitim_ozellikli, alt_kategori_ort = ozellik_uret(X_egitim_ham)
-    X_test_ozellikli, _ = ozellik_uret(X_test_ham, alt_kategori_ort)
-
+    X_ham, y = hedefi_ayir_ve_temizle(pd.read_csv(csv_yolu or CSV_DosyaYolu))
+    X_eg_ham, X_t_ham, y_eg, y_t = train_test_split(X_ham, y, test_size=0.2, random_state=42, stratify=y)
+    X_eg_oz, alt_kategori_ort = ozellik_uret(X_eg_ham)
+    X_t_oz, _ = ozellik_uret(X_t_ham, alt_kategori_ort)
     on_isleyici = on_isleyici_kur()
-    X_egitim_hazir = on_isleyici.fit_transform(X_egitim_ozellikli)
-    X_test_hazir = on_isleyici.transform(X_test_ozellikli)
-
-    return (
-        X_egitim_hazir,
-        X_test_hazir,
-        y_egitim,
-        y_test,
-        on_isleyici,
-        alt_kategori_ort,
-    )
+    return on_isleyici.fit_transform(X_eg_oz), on_isleyici.transform(X_t_oz), y_eg, y_t, on_isleyici, alt_kategori_ort
