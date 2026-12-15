@@ -35,6 +35,19 @@ def etkilesimli_simulasyon_calistir(paket):
     print("Ürün adını 'q' yazarak programdan çıkabilirsiniz.")
 
     while True:
+        
+
+        
+        print(f"\nAna Kategoriler;")
+        for kategori in ana_kategoriler:
+            print(f" - {kategori}")
+        kategori = input("Ana Kategori: ").strip()
+        
+        print("\nAlt kategori ipuçları (eğitim verisindeki ortalama fiyatlar):")
+        for alt_kat_ipucu, ort_fiyat in sorted(alt_kategori_ort.items()):
+            print(f"  - {alt_kat_ipucu}: {ort_fiyat:.2f} TL")
+        
+        alt_kategori = input("Alt Kategori: ").strip()
         urun_adi = input("\nÜrün Adı: ").strip()
         if urun_adi.casefold() == "q":
             print("Program sonlandırılıyor.")
@@ -42,17 +55,6 @@ def etkilesimli_simulasyon_calistir(paket):
         if not urun_adi:
             print("Ürün adı boş bırakılamaz.")
             continue
-
-        
-        print(f"\n{ana_kategoriler};")
-        kategori = input("Ana Kategori: ").strip()
-        
-        print("\nAlt kategori ipuçları (eğitim verisindeki ortalama fiyatlar):")
-        for alt_kat_ipucu, ort_fiyat in sorted(alt_kategori_ort.items()):
-            print(f"  - {alt_kat_ipucu}: {ort_fiyat:.2f} TL")
-
-        alt_kategori = input("Alt Kategori: ").strip()
-
         while True:
             try:
                 fiyat = float(input("Satış Fiyatı (TL): ").strip())
