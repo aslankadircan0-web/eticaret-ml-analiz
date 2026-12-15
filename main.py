@@ -30,6 +30,7 @@ def yeni_satici_simule_et(urun_adi, kategori, alt_kategori, fiyat, paket):
 
 def etkilesimli_simulasyon_calistir(paket):
     alt_kategori_ort = paket["alt_kategori_ort"]
+    ana_kategoriler = paket["ana_kategori"]
     print("\n--- Kendi Ürününüzü Test Edin ---")
     print("Ürün adını 'q' yazarak programdan çıkabilirsiniz.")
 
@@ -42,11 +43,14 @@ def etkilesimli_simulasyon_calistir(paket):
             print("Ürün adı boş bırakılamaz.")
             continue
 
+        
+        print(f"\n{ana_kategoriler};")
+        kategori = input("Ana Kategori: ").strip()
+        
         print("\nAlt kategori ipuçları (eğitim verisindeki ortalama fiyatlar):")
         for alt_kat_ipucu, ort_fiyat in sorted(alt_kategori_ort.items()):
             print(f"  - {alt_kat_ipucu}: {ort_fiyat:.2f} TL")
 
-        kategori = input("Ana Kategori: ").strip()
         alt_kategori = input("Alt Kategori: ").strip()
 
         while True:
@@ -96,21 +100,21 @@ if __name__ == "__main__":
         egit_ve_degerlendir()
         paket = joblib.load(MODEL_YOLU)
 
-    print("--- SENARYO 1: Aşırı Yüksek Fiyatlandırma ---")
+    print("--- SENARYO 1: Ekonomik Kablolu Kulaklık ---")
     yeni_satici_simule_et(
-        urun_adi="Generic Wireless Noise Cancelling Over-Ear Headphones",
-        kategori="Electronics",
+        urun_adi="Champ 01 Wired In Ear Earphone with Mic (Black)",
+        kategori="tv, audio & cameras",
         alt_kategori="Headphones",
-        fiyat=3800.0,
+        fiyat=55.0,
         paket=paket,
     )
 
-    print("\n--- SENARYO 2: Rekabetçi Fiyat + Güçlü Marka Başlığı ---")
+    print("\n--- SENARYO 2: Kablosuz Gaming Kulaklık ---")
     yeni_satici_simule_et(
-        urun_adi="Sony Wireless Noise Cancelling Over-Ear Headphones",
-        kategori="Electronics",
+        urun_adi="Wings Phantom 760 Wireless Earphones, Earbuds with Low Latency 40 ms, Sync App Support, Gaming Designed case with LED Ligh...",
+        kategori="tv, audio & cameras",
         alt_kategori="Headphones",
-        fiyat=1650.0,
+        fiyat=1099.0,
         paket=paket,
     )
 

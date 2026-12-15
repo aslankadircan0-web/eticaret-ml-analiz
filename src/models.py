@@ -1,6 +1,7 @@
 import os
 import time
 import joblib
+import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, f1_score, roc_auc_score
 from sklearn.neural_network import MLPClassifier
 from sklearn.tree import DecisionTreeClassifier
@@ -84,6 +85,11 @@ def egit_ve_degerlendir(csv_yolu=None, model_yolu=None):
         print(f"ROC-AUC  : {roc_auc_score(y_test, y_olasilik):.4f}")
         print(classification_report(y_test, y_tahmin, target_names=["Riskli (0)", "Olumlu (1)"]))
 
+    df = pd.read_csv("data/processed/clean_products.csv")
+    ana_kategori =[]
+    for kategori in df["category"].dropna().unique():
+        ana_kategori.append(kategori)
+
     # 4. Canlı simülasyon ve Emir'in grafikleri için her şeyi paketle
     paket = {
         "agac_model": en_iyi_agac,
@@ -92,6 +98,7 @@ def egit_ve_degerlendir(csv_yolu=None, model_yolu=None):
         "alt_kategori_ort": alt_kategori_ort,
         "X_test": X_test,
         "y_test": y_test,
+        "ana_kategori":ana_kategori,
     }
 
     if model_yolu is None:
