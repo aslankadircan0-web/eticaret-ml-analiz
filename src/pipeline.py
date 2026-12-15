@@ -9,7 +9,7 @@ CSV_DosyaYolu = "data/processed/clean_products.csv"
 
 
 def hedefi_ayir_ve_temizle(df):
-    sizinti = ["target", "rating", "review_count", "quality_score", "price_segment"]
+    sizinti = ["target", "rating", "review_count", "price_segment"]
     return df.drop(columns=sizinti, errors="ignore"), df["target"].astype(int)
 
 
